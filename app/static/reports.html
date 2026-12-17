@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community water-risk reports — JalDrishti</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C11 10 6 14 6 19a10 10 0 0 0 20 0c0-5-5-9-10-16z' fill='%230a7d8e'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2.5C10.6 10 5.5 14.2 5.5 19.4a10.5 10.5 0 0 0 21 0C26.5 14.2 21.4 10 16 2.5z" fill="#0a7d8e"/>
+        <path d="M11.2 21.4c0 2.6 2 4.7 4.6 4.9" fill="none" stroke="#9fe3e8" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <span>JalDrishti<small>Water safety intelligence</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="/">Analyse</a>
+      <a href="/batch">Batch</a>
+      <a href="/reports">Reports</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/model">How it decides</a>
+    </div>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="wrap">
+    <span class="eyebrow">Community reporting</span>
+    <h1 style="font-size:1.9rem;">Report a water problem where it happens</h1>
+    <p class="lede">An ASHA worker, teacher or village volunteer can log a suspected unsafe source with the location, the symptoms people report, and whatever sample values are available. JalDrishti scores the report and puts it on the map so the block water committee can see the pattern.</p>
+
+    <div class="grid" style="grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); margin-top:26px; align-items:start;">
+      <div class="card">
+        <div class="card-head"><h2>New report</h2><span class="badge sand">Saved to the local database</span></div>
+        <div class="card-pad">
+          <form id="reportForm" autocomplete="off">
+            <div class="grid" style="grid-template-columns:1fr 1fr;gap:13px;">
+              <div>
+                <label class="field" for="location">Village / locality</label>
+                <input type="text" id="location" required placeholder="e.g. Bhagalpur, Bihar">
+              </div>
+              <div>
+                <label class="field" for="state">State</label>
+                <select id="state" required></select>
+              </div>
+            </div>
+
+            <div style="margin-top:13px;">
+              <label class="field" for="reporter">Reported by <span>(optional)</span></label>
+              <input type="text" id="reporter" placeholder="Name or role, e.g. ASHA worker">
+            </div>
+
+            <div style="margin-top:15px;">
+              <label class="field">Symptoms reported in the community</label>
+              <div class="row" id="symptomBox" style="gap:8px 12px;"></div>
+            </div>
+
+            <div style="margin-top:15px;">
+              <label class="field" for="notes">What was seen</label>
+              <textarea id="notes" rows="2" placeholder="e.g. Two handpumps, both used for drinking; the pond is also used for bathing."></textarea>
+            </div>
+
+            <hr class="sep">
+
+            <div class="row" style="justify-content:space-between;">
+              <label class="field" style="margin:0;">Sample values <span>(from the field test kit)</span></label>
+              <button type="button" class="btn ghost small" id="fillDemo">Use typical values</button>
+            </div>
+            <div class="param-grid" id="paramGrid" style="margin-top:8px;"></div>
+
+            <div class="form-actions">
+              <button class="btn" type="submit" id="submitBtn">Submit report</button>
+              <span class="small muted" id="hint">Report is scored on submit</span>
+            </div>
+          </form>
+
+          <div id="reportResult" class="hide" style="margin-top:18px;">
+            <hr class="sep">
+            <div id="reportResultBody"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Reports on record <span class="small muted" id="reportCount"></span></h2>
+          <div class="toggle">
+            <button id="btnList" class="on" type="button">List</button>
+            <button id="btnMap" type="button">Map</button>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div id="listView"></div>
+          <div id="mapView" class="hide">
+            <div class="mapbox" id="mapbox">
+              <img src="/static/img/india.svg" alt="Map of India with water-risk reports" style="width:100%;display:block;">
+              <div id="dots"></div>
+            </div>
+            <div class="row small muted" style="margin-top:10px;gap:16px;">
+              <span><span class="dot" style="position:static;display:inline-block;transform:none;"><i style="background:#157f4d"></i></span> Safe</span>
+              <span><span class="dot" style="position:static;display:inline-block;transform:none;"><i style="background:#a97600"></i></span> Moderate</span>
+              <span><span class="dot" style="position:static;display:inline-block;transform:none;"><i style="background:#b02c2c"></i></span> Unsafe</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>JalDrishti · SDG 6 capstone build · limits from BIS IS 10500:2012 and WHO GDWQ 2017</span>
+    <span>Synthetic training data · not a substitute for laboratory testing</span>
+  </div>
+</footer>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/reports.js"></script>
+</body>
+</html>

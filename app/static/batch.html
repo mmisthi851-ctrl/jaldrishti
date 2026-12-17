@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batch analysis — JalDrishti</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C11 10 6 14 6 19a10 10 0 0 0 20 0c0-5-5-9-10-16z' fill='%230a7d8e'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2.5C10.6 10 5.5 14.2 5.5 19.4a10.5 10.5 0 0 0 21 0C26.5 14.2 21.4 10 16 2.5z" fill="#0a7d8e"/>
+        <path d="M11.2 21.4c0 2.6 2 4.7 4.6 4.9" fill="none" stroke="#9fe3e8" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <span>JalDrishti<small>Water safety intelligence</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="/">Analyse</a>
+      <a href="/batch">Batch</a>
+      <a href="/reports">Reports</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/model">How it decides</a>
+    </div>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="wrap">
+    <span class="eyebrow">Field teams · batch screening</span>
+    <h1 style="font-size:1.9rem;">Screen a whole village in one upload</h1>
+    <p class="lede">Upload a CSV with one row per sample. JalDrishti scores every row, ranks the risk, and returns a results file you can hand to the panchayat or the water authority. Up to 500 samples per file.</p>
+
+    <div class="grid" style="grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); margin-top:26px; align-items:start;">
+      <div class="card">
+        <div class="card-head">
+          <h2>Upload sample sheet</h2>
+          <a class="btn ghost small" href="/static/data/example_batch.csv" download>Download template</a>
+        </div>
+        <div class="card-pad">
+          <div class="dropzone" id="dropzone" style="position:relative;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0a7d8e" stroke-width="1.6" aria-hidden="true" style="margin-bottom:8px;">
+              <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/>
+            </svg>
+            <b>Drop a CSV here, or click to choose</b>
+            <span class="small muted">Required columns: ph, turbidity, tds, hardness, chloride, sulphate, nitrate, fluoride, iron, arsenic, coliform. Optional: sample_id, location.</span>
+            <input type="file" id="fileInput" accept=".csv,text/csv"
+                   style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer">
+          </div>
+          <div class="row small muted" style="margin-top:12px; justify-content:space-between;">
+            <span id="fileLabel">No file selected</span>
+            <span>Limit 500 rows · 4 MB</span>
+          </div>
+          <div class="form-actions">
+            <button class="btn" id="runBtn" disabled>Analyse file</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>What you get back</h2></div>
+        <div class="card-pad small">
+          <p><b>Per-sample verdict</b> — safe or unsafe, a 0–100 risk score and which parameter failed.</p>
+          <p><b>Portfolio summary</b> — how many samples are unsafe, the average risk, and the most common failure in the batch.</p>
+          <p><b>A results CSV</b> — the original values plus verdict, risk band, model probability and the failing parameters, ready for a report.</p>
+          <p class="muted" style="margin-bottom:0;">Every batch is also added to the dashboard's aggregate counts, tagged as a batch run.</p>
+        </div>
+      </div>
+    </div>
+
+    <section id="results" class="hide" style="margin-top:28px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <h2 style="margin:0;">Results <span class="small muted" id="batchFile" style="font-weight:500;"></span></h2>
+        <a class="btn small" id="downloadLink" href="#">Download results CSV</a>
+      </div>
+      <div class="summary-grid" id="summaryGrid"></div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-head"><h2>Sample-by-sample</h2><span class="small muted" id="tableNote"></span></div>
+        <div class="scroll-x">
+          <table class="data" id="resultTable">
+            <thead>
+              <tr><th>#</th><th>Sample</th><th>Location</th><th>Verdict</th><th>Risk</th><th>Failed limits</th><th>pH</th><th>TDS</th><th>Nitrate</th><th>Arsenic</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>JalDrishti · SDG 6 capstone build · limits from BIS IS 10500:2012 and WHO GDWQ 2017</span>
+    <span>Synthetic training data · not a substitute for laboratory testing</span>
+  </div>
+</footer>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/batch.js"></script>
+</body>
+</html>

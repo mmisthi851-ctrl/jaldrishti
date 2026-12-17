@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the model decides — JalDrishti</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C11 10 6 14 6 19a10 10 0 0 0 20 0c0-5-5-9-10-16z' fill='%230a7d8e'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2.5C10.6 10 5.5 14.2 5.5 19.4a10.5 10.5 0 0 0 21 0C26.5 14.2 21.4 10 16 2.5z" fill="#0a7d8e"/>
+        <path d="M11.2 21.4c0 2.6 2 4.7 4.6 4.9" fill="none" stroke="#9fe3e8" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <span>JalDrishti<small>Water safety intelligence</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="/">Analyse</a>
+      <a href="/batch">Batch</a>
+      <a href="/reports">Reports</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/model">How it decides</a>
+    </div>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="wrap">
+    <span class="eyebrow">Transparency</span>
+    <h1 style="font-size:1.9rem;">How the model decides</h1>
+    <p class="lede">Every verdict has to be explainable to a village volunteer and defensible to a water engineer. JalDrishti combines a hard rule check against published limits with a trained classifier, then explains the result parameter by parameter.</p>
+
+    <div class="pipeline" style="margin-top:24px;">
+      <div class="pipe-step"><div class="n">STEP 1</div><b>Measured values</b><p>Eleven parameters from a lab report or field test kit.</p></div>
+      <div class="pipe-step"><div class="n">STEP 2</div><b>Limit check</b><p>Each value is placed in a pass / marginal / fail band using BIS IS 10500 and WHO limits.</p></div>
+      <div class="pipe-step"><div class="n">STEP 3</div><b>ML classifier</b><p>A random-forest + gradient-boosting ensemble returns the probability that the sample is unsafe.</p></div>
+      <div class="pipe-step"><div class="n">STEP 4</div><b>Risk score</b><p>35% model probability + 65% severity of the limit breaches, reported as 0–100.</p></div>
+      <div class="pipe-step"><div class="n">STEP 5</div><b>Explanation</b><p>Each parameter is reset to a clean value and the sample re-scored, which isolates its contribution.</p></div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <div class="card-head">
+        <h2>Held-out evaluation</h2>
+        <span class="badge" id="trainedAt">loading model card…</span>
+      </div>
+      <div class="card-pad">
+        <div class="metric-grid" id="metricGrid"></div>
+        <div class="grid" style="grid-template-columns:1.15fr 1fr; gap:22px; margin-top:22px;">
+          <div>
+            <h3 style="font-size:.86rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);">ROC curve · test split</h3>
+            <div class="chart-box"><canvas id="rocChart"></canvas></div>
+          </div>
+          <div>
+            <h3 style="font-size:.86rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);">Feature importance</h3>
+            <div class="chart-box"><canvas id="impChart"></canvas></div>
+          </div>
+        </div>
+        <div class="note-box" style="margin-top:20px;" id="evalNote"></div>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:18px;">
+      <div class="card">
+        <div class="card-head"><h2>Thresholds the app enforces</h2><span class="small muted">BIS IS 10500:2012 / WHO 2017</span></div>
+        <div class="scroll-x">
+          <table class="ptable" id="thresholdTable">
+            <thead><tr><th>Parameter</th><th>Acceptable</th><th>Permissible</th><th>Basis</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-head"><h2>Why the standard still wins</h2></div>
+          <div class="card-pad small">
+            <p>A sample is never reported as safe if any parameter breaches a permissible limit, even when the model's probability is low. The published standard is the backstop; the model adds graded risk and catches combinations that a single-parameter check handles poorly.</p>
+            <p style="margin-bottom:0;">The risk score blends two sources: <b>65%</b> from a deterministic severity score that grows with how far each value sits past its limit, and <b>35%</b> from the model's unsafe probability, which catches combinations of borderline values that a one-parameter check misses. A rule breach keeps the score at 52 or above, so a failing sample is never presented as low risk.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <div class="card-head"><h2>Known limitations</h2></div>
+          <div class="card-pad small">
+            <ul style="margin:0;padding-left:18px;" id="limitsList">
+              <li>The training set is <b>synthetic</b>, generated from realistic source profiles. Accuracy on this data measures internal consistency, not field accuracy.</li>
+              <li>Labels come from the same thresholds the app enforces, so the classifier is learning a known decision surface. A 2% share of near-limit labels was inverted to mimic laboratory disagreement.</li>
+              <li>No seasonal, rainfall, geology or pipe-age features; a single sample says nothing about a source's behaviour over a year.</li>
+              <li>Not a diagnostic tool. A verdict is a screening signal that must be confirmed by an accredited laboratory.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="card-head"><h2>Model card</h2></div>
+      <div class="card-pad small" id="modelCard"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>JalDrishti · SDG 6 capstone build · limits from BIS IS 10500:2012 and WHO GDWQ 2017</span>
+    <span>Synthetic training data · not a substitute for laboratory testing</span>
+  </div>
+</footer>
+
+<script src="/static/vendor/chart.umd.min.js"></script>
+<script src="/static/js/common.js"></script>
+<script src="/static/js/model.js"></script>
+</body>
+</html>

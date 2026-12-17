@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — JalDrishti</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C11 10 6 14 6 19a10 10 0 0 0 20 0c0-5-5-9-10-16z' fill='%230a7d8e'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2.5C10.6 10 5.5 14.2 5.5 19.4a10.5 10.5 0 0 0 21 0C26.5 14.2 21.4 10 16 2.5z" fill="#0a7d8e"/>
+        <path d="M11.2 21.4c0 2.6 2 4.7 4.6 4.9" fill="none" stroke="#9fe3e8" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <span>JalDrishti<small>Water safety intelligence</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="/">Analyse</a>
+      <a href="/batch">Batch</a>
+      <a href="/reports">Reports</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/model">How it decides</a>
+    </div>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="wrap">
+    <div class="row" style="justify-content:space-between;align-items:flex-end;">
+      <div>
+        <span class="eyebrow">Aggregate picture</span>
+        <h1 style="font-size:1.9rem;">Water-risk dashboard</h1>
+      </div>
+      <a class="btn ghost small" href="/api/export/analyses.csv">Export analyses CSV</a>
+    </div>
+    <p class="lede">What the programme has screened so far: how much water is unsafe, which parameters keep failing, and where the risk is concentrated.</p>
+
+    <div class="kpis" style="margin-top:22px;">
+      <div class="kpi"><div class="k">Samples screened</div><div class="v" id="kTotal">—</div><div class="s" id="kWeek">—</div></div>
+      <div class="kpi"><div class="k">Unsafe share</div><div class="v" id="kUnsafe" style="color:var(--critical)">—</div><div class="s" id="kUnsafeS">—</div></div>
+      <div class="kpi"><div class="k">Average risk score</div><div class="v" id="kRisk">—</div><div class="s">across all screenings</div></div>
+      <div class="kpi"><div class="k">Community reports</div><div class="v" id="kReports">—</div><div class="s" id="kReportsS">—</div></div>
+    </div>
+
+    <div class="dash-grid" style="margin-top:18px;">
+      <div class="card">
+        <div class="card-head"><h2>Daily screenings and average risk</h2><span class="small muted">last 20 days</span></div>
+        <div class="card-pad"><div class="chart-box tall"><canvas id="trendChart"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Risk distribution</h2></div>
+        <div class="card-pad"><div class="chart-box tall"><canvas id="bandChart"></canvas></div>
+          <p class="tiny muted" style="margin:10px 0 0;">Low &lt; 25 · Moderate 25–49 · High 50–74 · Critical 75+</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-grid" style="margin-top:18px;">
+      <div class="card">
+        <div class="card-head"><h2>Parameters that drive unsafe verdicts</h2><span class="small muted">count of samples</span></div>
+        <div class="card-pad"><div class="chart-box"><canvas id="driverChart"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Unsafe share by state</h2><span class="small muted">top states by volume</span></div>
+        <div class="card-pad"><div class="chart-box"><canvas id="stateChart"></canvas></div></div>
+      </div>
+    </div>
+
+    <div class="dash-grid three" style="margin-top:18px;">
+      <div class="card">
+        <div class="card-head"><h2>Reported symptoms</h2></div>
+        <div class="card-pad small" id="symptomList"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Where the numbers come from</h2></div>
+        <div class="card-pad small">
+          <p id="sourceText" class="muted"></p>
+          <p class="muted" style="margin-bottom:0;">Screening history in this demo is generated from the project's synthetic dataset and is labelled as simulated. Nothing on this page is real survey data.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Batch runs</h2></div>
+        <div class="card-pad">
+          <div class="v" id="batchCount" style="font-size:1.8rem;font-weight:800;letter-spacing:-.02em;">—</div>
+          <div class="small muted" id="batchRows">—</div>
+          <a class="small" href="/batch">Run a new batch →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>JalDrishti · SDG 6 capstone build · limits from BIS IS 10500:2012 and WHO GDWQ 2017</span>
+    <span>Synthetic training data · not a substitute for laboratory testing</span>
+  </div>
+</footer>
+
+<script src="/static/vendor/chart.umd.min.js"></script>
+<script src="/static/js/common.js"></script>
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>

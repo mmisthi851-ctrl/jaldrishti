@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JalDrishti — AI Water Safety &amp; Risk Intelligence</title>
+<meta name="description" content="JalDrishti scores a drinking-water sample for safety against BIS IS 10500 and WHO limits, explains why, and maps community risk reports.">
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C11 10 6 14 6 19a10 10 0 0 0 20 0c0-5-5-9-10-16z' fill='%230a7d8e'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2.5C10.6 10 5.5 14.2 5.5 19.4a10.5 10.5 0 0 0 21 0C26.5 14.2 21.4 10 16 2.5z" fill="#0a7d8e"/>
+        <path d="M11.2 21.4c0 2.6 2 4.7 4.6 4.9" fill="none" stroke="#9fe3e8" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <span>JalDrishti<small>Water safety intelligence</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="/">Analyse</a>
+      <a href="/batch">Batch</a>
+      <a href="/reports">Reports</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/model">How it decides</a>
+    </div>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="wrap">
+    <section class="hero">
+      <span class="eyebrow">SDG 6 · Clean water and sanitation</span>
+      <h1>Know whether the water is <em>safe</em> before anyone drinks it.</h1>
+      <p class="lede">JalDrishti reads a water sample's laboratory parameters, scores it against BIS IS 10500 and WHO drinking-water limits, and explains in plain language which parameters drive the verdict.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="v" id="statSamples">—</div><div class="k">samples screened</div></div>
+        <div class="hero-stat"><div class="v" id="statUnsafe">—</div><div class="k">flagged unsafe</div></div>
+        <div class="hero-stat"><div class="v" id="statAuc">—</div><div class="k">model ROC-AUC</div></div>
+        <div class="hero-stat"><div class="v" id="statReports">—</div><div class="k">community reports</div></div>
+      </div>
+    </section>
+
+    <div class="grid" style="grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); align-items:start;">
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Single sample analysis</h2>
+            <span class="badge sand" title="Training data is simulated">Model trained on synthetic data</span>
+          </div>
+          <div class="card-pad">
+            <p class="small muted" style="margin-bottom:14px;">Try an example, or type the values from a laboratory report. Units follow the BIS IS 10500 sheet.</p>
+            <div class="presets" id="presets"></div>
+
+            <hr class="sep">
+
+            <form id="sampleForm" autocomplete="off">
+              <div class="param-grid" id="paramGrid"></div>
+
+              <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px;">
+                <div>
+                  <label class="field" for="location">Village / locality <span>(optional)</span></label>
+                  <input type="text" id="location" name="location" placeholder="e.g. Bhagalpur, Bihar">
+                </div>
+                <div>
+                  <label class="field" for="state">State <span>(optional)</span></label>
+                  <select id="state" name="state">
+                    <option value="">Select a state</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn" type="submit" id="analyseBtn">Analyse sample</button>
+                <button class="btn ghost" type="button" id="resetBtn">Clear</button>
+                <span class="small muted" id="formHint">11 parameters · verdict in under a second</span>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="card-pad" style="display:flex;gap:16px;align-items:flex-start;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0a7d8e" stroke-width="1.7" style="flex:none;margin-top:2px;" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.2"/><path d="M12 8v5.2"/><circle cx="12" cy="16.6" r=".9" fill="#0a7d8e" stroke="none"/>
+            </svg>
+            <div class="small">
+              <b>What this result means.</b> A verdict is a screening signal, not a laboratory certificate. Any sample flagged unsafe should be confirmed by the local water-testing laboratory and the source taken out of drinking use until it passes. Emergency advice for a suspected contamination event belongs with the Gram Panchayat or municipal water authority.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="resultCard" style="position:sticky; top:82px;">
+        <div class="card-head" style="border-bottom:1px solid var(--line);">
+          <h2 style="margin:0;">Result</h2>
+          <span class="badge hide" id="loggedBadge">saved to dashboard</span>
+        </div>
+        <div id="resultBody">
+          <div class="result-empty">
+            <svg width="54" height="54" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 3C11 10 6 14 6 19a10 10 0 0 0 20 0c0-5-5-9-10-16z" fill="none" stroke="#9dbfc5" stroke-width="1.6"/>
+              <path d="M11.5 20.5c0 2.4 1.8 4.4 4.2 4.6" fill="none" stroke="#9dbfc5" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <p style="max-width:28ch;margin:0;">Choose an example sample or enter the parameters to get a verdict, a risk score and the reasons behind it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>JalDrishti · SDG 6 capstone build · limits from BIS IS 10500:2012 and WHO GDWQ 2017</span>
+    <span>Synthetic training data · not a substitute for laboratory testing</span>
+  </div>
+</footer>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/analyze.js"></script>
+</body>
+</html>

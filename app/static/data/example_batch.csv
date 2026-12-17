@@ -1,0 +1,13 @@
+sample_id,location,ph,turbidity,tds,hardness,chloride,sulphate,nitrate,fluoride,iron,arsenic,coliform
+S-001,Pune municipal tap,7.31,0.4,268,146,38,27,6.4,0.34,0.05,0.0016,0
+S-002,Bhagalpur handpump,7.62,1.2,418,238,62,25,11,0.58,1.42,0.041,6
+S-003,Ludhiana open well,7.28,3.6,612,268,121,68,71,0.62,0.31,0.005,44
+S-004,Kutch coastal borewell,7.84,1.6,2380,560,940,248,17,0.92,0.36,0.005,0
+S-005,Nalgonda borewell,7.9,1.1,780,340,158,96,28,2.3,0.22,0.004,2
+S-006,Nadia pond,7.42,14.5,352,186,74,41,26,0.5,0.52,0.006,180
+S-007,Kochi piped supply,7.2,0.25,240,132,34,24,5.2,0.3,0.04,0.0012,0
+S-008,Ranchi industrial borewell,6.4,2.4,1320,640,520,395,38,1.15,1.55,0.019,18
+S-009,Jaipur household tap,7.55,0.8,520,320,180,110,32,0.85,0.12,0.003,1
+S-010,Bhopal handpump,7.4,0.9,455,242,88,52,22,0.7,0.16,0.004,0
+S-011,Guwahati river edge,7.35,9.8,310,168,66,38,20,0.42,0.48,0.007,120
+S-012,Chennai municipal tap,7.25,0.35,310,158,52,33,8,0.36,0.06,0.0018,0
