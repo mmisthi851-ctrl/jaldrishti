@@ -70,7 +70,7 @@ function render(res) {
           <div class="verdict-word ${unsafe ? "unsafe" : "safe"}">${unsafe ? "Unsafe for drinking" : "Safe to drink"}</div>
           <div class="row" style="gap:8px;">
             <span class="badge ${res.tone === "safe" ? "safe" : res.tone === "caution" ? "caution" : res.tone === "high" ? "high" : "critical"}">${res.risk_band}</span>
-            <span class="tiny muted">model confidence ${(res.probability * 100).toFixed(1)}%</span>
+            <span class="tiny muted">model confidence ${((unsafe ? res.probability : 1 - res.probability) * 100).toFixed(1)}%</span>
           </div>
           <div class="tiny muted" style="margin-top:6px;">
             ${res.failing.length} failing · ${res.marginal.length} marginal · 11 parameters checked

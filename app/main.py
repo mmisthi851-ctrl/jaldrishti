@@ -21,6 +21,7 @@ for _p in (str(_APP_DIR), str(_APP_DIR.parent / "ml")):
         sys.path.insert(0, _p)
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
@@ -289,13 +290,10 @@ def export_analyses() -> StreamingResponse:
                              headers={"Content-Disposition": 'attachment; filename="jaldrishti_analyses.csv"'})
 
 
-@app.exception_handler(422)
-def validation_error(request, exc):  # noqa: ANN001, ARG001
-    detail = exc.errors() if hasattr(exc, "errors") else str(exc)
-    if isinstance(detail, list):
-        msg = "; ".join(
-            f"{'.'.join(str(p) for p in d.get('loc', [])[1:])}: {d.get('msg')}" for d in detail
-        )
-    else:
-        msg = str(detail)
-    return JSONResponse(status_code=422, content={"detail": msg})
+@app.exception_handler(RequestValidationError)
+def validation_error(request, exc: RequestValidationError):  # noqa: ANN001, ARG001
+    parts = []
+    for err in exc.errors():
+        field = ".".join(str(p) for p in err.get("loc", [])[1:]) or "value"
+        parts.append(f"{field}: {err.get('msg', 'invalid value')}")
+    return JSONResponse(status_code=422, content={"detail": "; ".join(parts)})
